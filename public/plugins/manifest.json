@@ -1,0 +1,9 @@
+{
+  "plugins": [
+    {
+      "name": "Pharmacy",
+      "file": "pharmacy-plugin.js",
+      "type": "module"
+    }
+  ]
+}
