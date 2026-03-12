@@ -15,7 +15,7 @@ This project demonstrates a simple micro-frontend plugin system using React, Vit
 
 Plugins interact with a small API provided by the host app:
 
-- `registerMenu({ id, label, route })` adds a navigation link to the sidebar.
+- `registerMenu({ id, label, route, component })` adds a navigation link and a routed component rendered by the app when the route matches.
 - `registerSlot(slotName, render)` registers a React component into a named slot.
 - `navigate(path)` updates the browser URL via `history.pushState`.
 
@@ -36,6 +36,9 @@ export function register(pluginApi) {
     id: "labs",
     label: "Labs",
     route: "/labs",
+    component: function LabsPage() {
+      return React.createElement("p", null, "Labs module loaded.");
+    },
   });
 }
 
@@ -63,4 +66,5 @@ npm run dev
 
 - This is a lightweight demo, so there is no module federation or shared dependency runtime.
 - Plugins are simple script modules served from `public/`, so they must be valid browser modules.
-- The current UI only renders registered menus; slots can be added in the app UI if needed.
+- The app renders a registered menu component when the current path matches its `route`.
+- Slots are optional; the sample UI includes a `home` slot example.

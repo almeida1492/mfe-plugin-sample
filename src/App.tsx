@@ -42,6 +42,40 @@ function App() {
             )}
           </section>
         )}
+
+        {window.location.pathname === "/patients" && (
+          <section>
+            <h2>Patients</h2>
+            <p>This is the Patients page.</p>
+          </section>
+        )}
+
+        {window.location.pathname === "/visits" && (
+          <section>
+            <h2>Visits</h2>
+            <p>This is the Visits page.</p>
+          </section>
+        )}
+
+        {window.location.pathname === "/billing" && (
+          <section>
+            <h2>Billing</h2>
+            <p>This is the Billing page.</p>
+          </section>
+        )}
+
+        {pluginApi.getMenus().map((menu) => {
+          if (window.location.pathname === menu.route) {
+            const Component = menu.component;
+            return (
+              <section key={menu.id}>
+                <h2>{menu.label}</h2>
+                <Component />
+              </section>
+            );
+          }
+          return null;
+        })}
       </main>
     </>
   );

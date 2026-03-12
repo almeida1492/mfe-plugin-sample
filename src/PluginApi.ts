@@ -12,7 +12,12 @@ class PluginApi {
     return this.slots[slotName] || [];
   }
 
-  public registerMenu(entry: { id: string; label: string; route: string }) {
+  public registerMenu(entry: {
+    id: string;
+    label: string;
+    route: string;
+    component: React.FC<unknown>;
+  }) {
     this.menus.push(entry);
   }
 
@@ -28,7 +33,7 @@ class PluginApi {
   public async loadUp() {
     try {
       const manifest = await fetch("/plugins/manifest.json").then((r) =>
-        r.json()
+        r.json(),
       );
 
       for (const plugin of manifest.plugins) {
