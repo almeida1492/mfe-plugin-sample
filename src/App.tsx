@@ -2,6 +2,8 @@ import "./App.css";
 import pluginApi from "./PluginApi";
 
 function App() {
+  const homeSlots = pluginApi.getSlot("home");
+
   return (
     <>
       <header>
@@ -30,6 +32,14 @@ function App() {
               This application demonstrates a micro-frontend architecture using
               React and TypeScript.
             </p>
+            {homeSlots.length > 0 && (
+              <div>
+                <h3>Plugin Widgets</h3>
+                {homeSlots.map((Slot, index) => (
+                  <Slot key={`home-slot-${index}`} />
+                ))}
+              </div>
+            )}
           </section>
         )}
       </main>

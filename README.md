@@ -1,73 +1,66 @@
-# React + TypeScript + Vite
+## MFE Plugin Sample
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This project demonstrates a simple micro-frontend plugin system using React, Vite, and a runtime-loaded plugin API.
 
-Currently, two official plugins are available:
+## How the plugin system works
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- The app boots in [src/main.tsx](src/main.tsx) and calls `pluginApi.loadUp()` before rendering the UI.
+- The loader fetches [public/plugins/manifest.json](public/plugins/manifest.json), which lists available plugins.
+- Each plugin entry points to a JS file in `public/plugins/`. The loader injects a `<script>` tag with the file and type.
+- Every plugin is expected to attach itself to `window` using the name specified in the manifest (for example, `window.Pharmacy`).
+- The plugin exposes a `register` function. During loading, the app calls `window[plugin.name].register(pluginApi)`.
+- The plugin can register menus or slot renderers using the methods in [src/PluginApi.ts](src/PluginApi.ts).
 
-## React Compiler
+## Plugin API surface
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Plugins interact with a small API provided by the host app:
 
-## Expanding the ESLint configuration
+- `registerMenu({ id, label, route })` adds a navigation link to the sidebar.
+- `registerSlot(slotName, render)` registers a React component into a named slot.
+- `navigate(path)` updates the browser URL via `history.pushState`.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Menus are read and rendered in [src/App.tsx](src/App.tsx) via `pluginApi.getMenus()`.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Creating a new plugin
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+1. Create a plugin file in `public/plugins/`, for example `public/plugins/labs-plugin.js`.
+2. Export a `register` function that receives the API instance and registers your contributions.
+3. Assign the exported register function to a global on `window` that matches the manifest `name`.
+4. Add a new entry to [public/plugins/manifest.json](public/plugins/manifest.json).
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Example plugin:
 
 ```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+export function register(pluginApi) {
+  pluginApi.registerMenu({
+    id: "labs",
+    label: "Labs",
+    route: "/labs",
+  });
+}
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+window.Labs = { register };
 ```
+
+Manifest entry:
+
+```json
+{
+  "name": "Labs",
+  "file": "labs-plugin.js",
+  "type": "module"
+}
+```
+
+## Running the app
+
+```bash
+npm install
+npm run dev
+```
+
+## Notes and limitations
+
+- This is a lightweight demo, so there is no module federation or shared dependency runtime.
+- Plugins are simple script modules served from `public/`, so they must be valid browser modules.
+- The current UI only renders registered menus; slots can be added in the app UI if needed.
